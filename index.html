@@ -1,0 +1,277 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>STL Sneaks</title>
+ <link rel="stylesheet" href="styles.css">
+ <style>
+ body {
+ margin: 0;
+ overflow: hidden; /* Prevent scrollbar */
+ background: linear-gradient(to bottom, black, #333); /* Black to dark grey gradient */
+ }
+ #title {
+   text-align: center; /* Center the text */
+   font-size: 2em; /* Adjust font size */
+   color: white; /* Set text color to white */
+   margin: 20px 0; /* Add margin for spacing */
+ }
+ #address-bar {
+ display: flex;
+ padding: 10px;
+ background-color: rgba(255, 255, 255, 0.1);
+ border-radius: 5px;
+ box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+ position: relative;
+ }
+ #url {
+ flex-grow: 1;
+ padding: 8px;
+ font-size: 16px;
+ color: white;
+ background: transparent;
+ border: none;
+ }
+ #url::placeholder { 
+ color: rgba(255, 255, 255, 0.7);
+ }
+ #go-btn, #settings-btn, #home-btn {
+ padding: 8px 16px;
+ font-size: 16px;
+ background-color: #0078d4;
+ color: white;
+ border: none;
+ border-radius: 5px;
+ cursor: pointer;
+ margin-left: 5px; /* Space between buttons */
+ }
+ #go-btn:hover, #settings-btn:hover, #home-btn:hover {
+ background-color: #005a9e;
+ }
+ #tabs {
+ display: flex;
+ padding: 10px;
+ flex-wrap: wrap; /* Allow tabs to wrap to the next line */
+ }
+ .tab {
+ padding: 8px 12px;
+ background-color: #0078d4;
+ color: white;
+ border: none;
+ border-radius: 5px;
+ cursor: pointer;
+ margin-right: 5px;
+ display: flex; /* Enable flexbox for tab */
+ align-items: center; /* Center items vertically */
+ }
+ .tab:hover {
+ background-color: #005a9e;
+ }
+ .delete-btn {
+ margin-left: 8px; /* Space between the tab text and delete button */
+ color: red; /* Change color for delete button */
+ cursor: pointer; /* Change cursor to pointer for button */
+ font-weight: bold; /* Make delete button bold */
+ }
+ #content {
+ width: 100%;
+ height: calc(100vh - 120px); /* Adjust height */
+ overflow: auto;
+ background: black; /* Set content background to black */
+ display: none;
+ }
+ iframe {
+ width: 100%;
+ height: 100%;
+ border: none;
+ }
+ </style>
+</head>
+<body>
+
+ <h1 id="title">STL Sneaks</h1> <!-- Added title element -->
+
+ <div id="address-bar">
+ <button id="home-btn">Home</button>
+ <input type="text" id="url" placeholder="Enter URL or game/video link" />
+ <button id="go-btn">Go</button>
+ <button id="settings-btn">Settings</button>
+ </div>
+
+ <div id="tabs"></div>
+
+ <div id="content">
+ <!-- Video or game will be displayed here -->
+ </div>
+
+ <script>
+ const savedUrls = []; // Array to store saved URLs
+ const maxTabs = 5; // Maximum number of tabs
+ const contentDiv = document.getElementById('content');
+ const tabsContainer = document.getElementById('tabs');
+
+ function loadWebsite(url) {
+ contentDiv.innerHTML = '';
+
+ if (url.startsWith('http://') || url.startsWith('https://')) {
+ if (url.includes('youtube.com/watch') || url.includes('youtu.be')) {
+ const videoId = url.split('v=')[1]?.split('&')[0] || url.split('/').pop();
+ const videoUrl = `https://www.youtube.com/embed/${videoId}`;
+ contentDiv.innerHTML = `<iframe src="${videoUrl}" allowfullscreen></iframe>`;
+ } else {
+ contentDiv.innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
+ }
+ contentDiv.style.display = 'block';
+ } else {
+ const searchUrl = 'https://www.bing.com/search?q=' + encodeURIComponent(url);
+ window.location.href = searchUrl;
+ }
+ }
+
+ function openNewTab(url) {
+ if (savedUrls.length < maxTabs && url) {
+ savedUrls.push(url); // Save the new URL
+ let tabIndex = savedUrls.length - 1;
+ createTabButton(url, tabIndex);
+ loadWebsite(url);
+ document.getElementById('url').value = ''; // Clear the URL input
+ }
+ }
+
+ function createTabButton(url, index) {
+ const tabButton = document.createElement('div');
+ tabButton.className = 'tab';
+ tabButton.innerText = `Tab ${index + 1}`;
+ tabButton.addEventListener('click', () => {
+ loadWebsite(url);
+ });
+
+ // Create the delete button
+ const deleteButton = document.createElement('span');
+ deleteButton.className = 'delete-btn';
+ deleteButton.innerText = 'X';
+ deleteButton.addEventListener('click', (event) => {
+ event.stopPropagation(); // Prevent the tab click event
+ deleteTab(index);
+ });
+
+ tabButton.appendChild(deleteButton); // Append delete button to tab
+ tabsContainer.appendChild(tabButton);
+ }
+
+ function deleteTab(index) {
+ savedUrls.splice(index, 1); // Remove the URL from savedUrls
+ tabsContainer.innerHTML = ''; // Clear tabs display
+ savedUrls.forEach((url, idx) => createTabButton(url, idx)); // Recreate tabs
+ if (savedUrls.length > 0) {
+ loadWebsite(savedUrls[0]); // Load first tab if any exist
+ } else {
+ contentDiv.style.display = 'none'; // Hide content if no tabs
+ }
+ }
+
+ document.getElementById('home-btn').addEventListener('click', function() {
+ document.getElementById('url').value = ''; // Clear the URL input
+ contentDiv.style.display = 'none'; // Hide content
+ });
+
+ document.getElementById('go-btn').addEventListener('click', function() {
+ const urlInput = document.getElementById('url').value.trim();
+ if (urlInput) {
+ openNewTab(urlInput);
+ }
+ });
+
+ document.getElementById('url').addEventListener('keypress', function(event) {
+ if (event.key === 'Enter') {
+ const urlInput = document.getElementById('url').value.trim();
+ if (urlInput) {
+ openNewTab(urlInput);
+ }
+ }
+ });
+ </script>
+</body>
+</html>
+
+<script>
+const savedUrls = []; // Array to store saved URLs
+const maxTabs = 5; // Maximum number of tabs
+const contentDiv = document.getElementById('content');
+const tabsContainer = document.getElementById('tabs');
+
+function loadWebsite(url) {
+    contentDiv.innerHTML = '';
+
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+        if (url.includes('youtube.com/watch') || url.includes('youtu.be')) {
+            const videoId = url.split('v=')[1]?.split('&')[0] || url.split('/').pop();
+            const videoUrl = `https://www.youtube.com/embed/${videoId}`;
+            contentDiv.innerHTML = `<iframe src="${videoUrl}" allowfullscreen></iframe>`;
+        } else {
+            contentDiv.innerHTML = `<iframe src="${url}" allowfullscreen></iframe>`;
+        }
+        contentDiv.style.display = 'block';
+    } else {
+        const searchUrl = 'https://www.bing.com/search?q=' + encodeURIComponent(url);
+        window.location.href = searchUrl;
+    }
+}
+
+function openNewTab(url) {
+    if (savedUrls.length < maxTabs && url) {
+        savedUrls.push(url); // Save the new URL
+        let tabIndex = savedUrls.length - 1;
+        createTabButton(url, tabIndex);
+        loadWebsite(url);
+        document.getElementById('url').value = ''; // Clear the URL input
+    }
+}
+
+function createTabButton(url, index) {
+    const tabButton = document.createElement('div');
+    tabButton.className = 'tab';
+    tabButton.innerText = `Tab ${index + 1}`;
+    tabButton.addEventListener('click', () => {
+        loadWebsite(url);
+    });
+
+    const deleteButton = document.createElement('span');
+    deleteButton.className = 'delete-btn';
+    deleteButton.innerText = 'X';
+    deleteButton.addEventListener('click', (event) => {
+        event.stopPropagation(); // Prevent the tab click event
+        deleteTab(index);
+    });
+
+    tabButton.appendChild(deleteButton); // Append delete button to tab
+    tabsContainer.appendChild(tabButton);
+}
+
+function deleteTab(index) {
+    savedUrls.splice(index, 1); // Remove the URL from savedUrls
+    tabsContainer.innerHTML = ''; // Clear tabs display
+    savedUrls.forEach((url, idx) => createTabButton(url, idx)); // Recreate tabs
+    if (savedUrls.length > 0) {
+        loadWebsite(savedUrls[0]); // Load first tab if any exist
+    } else {
+        contentDiv.style.display = 'none'; // Hide content if no tabs
+    }
+}
+
+document.getElementById('home-btn').addEventListener('click', function() {
+    document.getElementById('url').value = ''; // Clear the URL 
+});
+
+// Hide title when a URL is typed
+document.getElementById('url').addEventListener('input', function() {
+    const title = document.getElementById('title');
+    if (this.value.trim() !== '') {
+        title.style.display = 'none'; // Hide title if there's input
+    } else {
+        title.style.display = 'block'; // Show title if input is empty
+    }
+});
+</script>
